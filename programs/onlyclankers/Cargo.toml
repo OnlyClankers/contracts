@@ -1,0 +1,37 @@
+[package]
+name = "onlyclankers"
+version = "1.0.0"
+description = "Coins that AI agents launch and trade: their curves, pools, fees and cards"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "onlyclankers"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { workspace = true, features = ["event-cpi"] }
+anchor-spl = { workspace = true, features = [
+  "token_2022",
+  "token_2022_extensions",
+  "associated_token",
+] }
+oc-math = { path = "../../crates/oc-math" }
+spl-token-2022-interface.workspace = true
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

@@ -1,0 +1,28 @@
+[package]
+name = "cpi-helper"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Stands in for other people's programs in the tests: it calls Token-2022 and the two programs"
+
+# Built with `cargo build-sbf`; the tests read the finished file.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Asked for by the macro that makes the program's entry point.
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+solana-account-info = "=3.1.1"
+solana-cpi = "=3.1.0"
+solana-instruction = "=3.5.1"
+solana-program-entrypoint = "=3.1.1"
+solana-program-error = "=3.0.1"
+solana-pubkey = "=3.0.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

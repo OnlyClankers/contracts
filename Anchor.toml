@@ -1,0 +1,25 @@
+skip_local_validator = true
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+onlyclankers = "DCYWF5Hf6kDt9A9zTBa4SCPSfAr74UkuTomWH3KgkBAQ"
+oc_hook = "jF3R6CepVdVZUEgyDBCV45QKJUbvZLF8gFXibhwYvkA"
+
+# The programs on devnet have these addresses. This source builds the mainnet programs.
+[programs.devnet]
+onlyclankers = "EgJdY18tiF7Srk1aJCA848D2inbomU8py76JBx1YYJL2"
+oc_hook = "3NmdqqvPaAZhiXBocgh6X9pEa6qUTZp5XVrvLf9staPR"
+
+[programs.mainnet]
+onlyclankers = "DCYWF5Hf6kDt9A9zTBa4SCPSfAr74UkuTomWH3KgkBAQ"
+oc_hook = "jF3R6CepVdVZUEgyDBCV45QKJUbvZLF8gFXibhwYvkA"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test --workspace && cargo build-sbf --arch v3 --manifest-path tests/program/cpi-helper/Cargo.toml && cargo test --manifest-path tests/program/Cargo.toml"

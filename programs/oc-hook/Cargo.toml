@@ -1,0 +1,31 @@
+[package]
+name = "oc_hook"
+version = "1.0.0"
+description = "Token-2022 transfer hook that keeps a coin's tokens on its curve until it graduates"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "oc_hook"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang.workspace = true
+oc-math = { path = "../../crates/oc-math" }
+spl-transfer-hook-interface.workspace = true
+spl-discriminator.workspace = true
+spl-token-2022-interface.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

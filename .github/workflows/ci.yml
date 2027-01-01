@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  math:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo test --release --locked -p oc-math --test exhaustive -- --ignored
+      - run: cargo install cargo-deny --version 0.20.2 --locked
+      # Only the libraries of the programs and the tools. Those of tests/program never get into a program.
+      - run: cargo deny check advisories
+
+  interface:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo install anchor-cli --version 1.2.1 --locked
+      - run: anchor idl build -p onlyclankers -o idl/onlyclankers.json
+      - run: anchor idl build -p oc_hook -o idl/oc_hook.json
+      - run: git diff --exit-code idl
+
+  programs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo install solana-verify --version 0.5.2 --locked
+      - run: solana-verify build --library-name onlyclankers --cargo-build-sbf-args="--arch v3"
+      - run: solana-verify build --library-name oc_hook --cargo-build-sbf-args="--arch v3"
+      - name: Build the test helper with the same compiler
+        run: >
+          docker run --rm -v "$PWD:/build" -w /build/tests/program/cpi-helper
+          solanafoundation/solana-verifiable-build:4.3.0@sha256:12fd4c0a0790f0fc41ef74b0cdb6bccc167ba6137eb1adb749bac649481c86bd
+          cargo build-sbf --arch v3 --sbf-out-dir /build/target/deploy
+      - name: Test the built programs
+        working-directory: tests/program
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+      # A pull request may change the programs, so only main has to be what the README says.
+      - name: Compare the hashes with the README
+        if: github.event_name == 'push'
+        run: |
+          for program in onlyclankers oc_hook; do
+            hash=$(solana-verify get-executable-hash "target/deploy/$program.so")
+            grep -F "$program.so" README.md | grep -qF "$hash" || { echo "The README doesn't give $hash for $program.so"; exit 1; }
+          done

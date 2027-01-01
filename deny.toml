@@ -1,0 +1,7 @@
+# The one known problem of a crate in Cargo.lock, which we checked. CI fails for any other.
+[advisories]
+unsound = "all"
+yanked = "deny"
+ignore = [
+  { id = "RUSTSEC-2025-0141", reason = "bincode has no bug here, only no maintainer. Anchor and the Solana crates bring it with them." },
+]

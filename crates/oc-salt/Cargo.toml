@@ -1,0 +1,12 @@
+[package]
+name = "oc-salt"
+version = "0.1.0"
+description = "Finds the salt that makes a coin's address end in CLKR"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+oc-math = { path = "../oc-math" }
+solana-address.workspace = true
